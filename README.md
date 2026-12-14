@@ -6,7 +6,7 @@ Semua akun Muse Anda, satu tempat.
 
 ## Cara pasang
 
-1. Unduh `AI-Experience-2.1.apk` ke HP Android (Android 9 / API 28 ke atas).
+1. Unduh `AI-Experience-2.3.apk` ke HP Android (Android 9 / API 28 ke atas).
 2. Ketuk berkasnya, izinkan "Pasang aplikasi dari sumber ini" bila diminta.
 3. Buka AI Experience. Akun 1 sudah tersedia; ketuk kartu akun untuk membuka
    panelnya, lalu **Buka akun**, kemudian login di halaman muse.ai.
@@ -66,7 +66,7 @@ karena isinya biner.
 ./build.sh
 ```
 
-Hasil: `dist/AI-Experience-2.1.apk`.
+Hasil: `dist/AI-Experience-2.3.apk`.
 
 Kunci penandatangan (`*.keystore`) tidak ikut di repository ini karena
 sifatnya privat. `build.sh` akan membuat keystore baru otomatis bila belum
