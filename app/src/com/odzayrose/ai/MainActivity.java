@@ -642,8 +642,17 @@ public class MainActivity extends BaseActivity {
             row.setGravity(Gravity.CENTER);
             for (int c = 0; c < 3; c++) {
                 int idx = r * 3 + c;
-                FrameLayout cell = Ui.avatar(this, a.name, idx, 56, null);
-                cell.setPadding(Ui.dp(this, 6), Ui.dp(this, 6), Ui.dp(this, 6), Ui.dp(this, 6));
+                // Padding must go on a wrapper, not on the avatar itself:
+                // the avatar circle has a fixed size, so padding it clips
+                // the circle on the right and bottom edges.
+                FrameLayout cell = new FrameLayout(this);
+                int cellSize = Ui.dp(this, 68);
+                cell.setLayoutParams(new LinearLayout.LayoutParams(cellSize, cellSize));
+                FrameLayout av = Ui.avatar(this, a.name, idx, 56, null);
+                FrameLayout.LayoutParams avLp = new FrameLayout.LayoutParams(
+                        Ui.dp(this, 56), Ui.dp(this, 56));
+                avLp.gravity = Gravity.CENTER;
+                cell.addView(av, avLp);
                 Ui.ripple(cell, 0x22000000);
                 cell.setOnClickListener(v -> {
                     a.color = idx;
@@ -1112,7 +1121,7 @@ public class MainActivity extends BaseActivity {
 
         col.addView(Ui.spacer(this, 8));
         TextView about = Ui.text(this, getString(R.string.about) + "\n"
-                + getString(R.string.version_fmt, "2.3"), 13, p.muted, false);
+                + getString(R.string.version_fmt, "2.4"), 13, p.muted, false);
         about.setLineSpacing(0, 1.4f);
         col.addView(about);
         return scrollColumn(col);
