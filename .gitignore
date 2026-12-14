@@ -1,0 +1,10 @@
+# Signing key: private, never commit
+*.keystore
+# Build outputs and local toolchain
+build/
+dist/
+toolchain/
+*.apk
+*.idsig
+# Binary dependencies (download separately, see README)
+libs/
