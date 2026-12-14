@@ -3,12 +3,37 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-JAVA_HOME="$PWD/toolchain/jdk"
-SDK="$PWD/toolchain/sdk"
-BT="$SDK/build-tools/35.0.0"
-ANDROID_JAR="$SDK/platforms/android-34/android.jar"
-export JAVA_HOME
+# Works locally (toolchain/ next to this script) and in CI
+# (JAVA_HOME / ANDROID_HOME provided by the runner).
+if [ -d "$PWD/toolchain/jdk" ]; then JAVA_HOME="$PWD/toolchain/jdk"; fi
+export JAVA_HOME="${JAVA_HOME:?JAVA_HOME is not set}"
 export PATH="$JAVA_HOME/bin:$PATH"
+if [ -d "$PWD/toolchain/sdk" ]; then
+  SDK="$PWD/toolchain/sdk"
+else
+  SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:?ANDROID_HOME is not set}}"
+fi
+if [ -d "$SDK/build-tools/35.0.0" ]; then
+  BT="$SDK/build-tools/35.0.0"
+else
+  BT="$(ls -d "$SDK"/build-tools/*/ | sort -V | tail -1)"
+  BT="${BT%/}"
+fi
+ANDROID_JAR="$SDK/platforms/android-34/android.jar"
+if [ ! -f "$ANDROID_JAR" ]; then
+  ANDROID_JAR="$(ls "$SDK"/platforms/*/android.jar | sort -V | tail -1)"
+fi
+VERSION="$(grep -o 'android:versionName="[^"]*"' app/AndroidManifest.xml | head -1 | cut -d'"' -f2)"
+APK_NAME="AI-Experience-$VERSION.apk"
+
+# WireGuard tunnel library (binary dependency, not stored in git)
+if [ ! -f libs/wg/classes.jar ]; then
+  echo "== download WireGuard tunnel library =="
+  mkdir -p libs/wg
+  curl -sL -o libs/wg/tunnel.aar \
+    https://repo1.maven.org/maven2/com/wireguard/android/tunnel/1.0.20250531/tunnel-1.0.20250531.aar
+  (cd libs/wg && unzip -o -q tunnel.aar)
+fi
 
 rm -rf build && mkdir -p build/gen build/classes build/dex dist
 
@@ -43,15 +68,21 @@ cp -r libs/wg/jni/* build/native/lib/
 
 echo "== zipalign + sign =="
 "$BT/zipalign" -f -p 4 build/packaged.apk build/aligned.apk
+# Signing key: use SIGNING_KEYSTORE_BASE64 secret in CI when provided,
+# otherwise generate a local keystore (never commit it).
+if [ ! -f nazamulti-release.keystore ] && [ -n "${SIGNING_KEYSTORE_BASE64:-}" ]; then
+  echo "$SIGNING_KEYSTORE_BASE64" | base64 -d > nazamulti-release.keystore
+fi
+KEYSTORE_PASS="${KEYSTORE_PASSWORD:-nazamulti}"
 if [ ! -f nazamulti-release.keystore ]; then
   keytool -genkeypair -keystore nazamulti-release.keystore \
     -alias nazamulti -keyalg RSA -keysize 2048 -validity 10000 \
-    -storepass nazamulti -keypass nazamulti \
-    -dname "CN=NazaMulti, O=NazaMulti, C=ID"
+    -storepass "$KEYSTORE_PASS" -keypass "$KEYSTORE_PASS" \
+    -dname "CN=AI Experience, O=AI Experience, C=ID"
 fi
 "$BT/apksigner" sign --ks nazamulti-release.keystore \
-  --ks-pass pass:nazamulti --key-pass pass:nazamulti \
-  --out dist/AI-Experience-2.3.apk build/aligned.apk
-"$BT/apksigner" verify --verbose dist/AI-Experience-2.3.apk | head -5
-ls -lh dist/AI-Experience-2.3.apk
-"$BT/aapt2" dump badging dist/AI-Experience-2.3.apk | head -8
+  --ks-pass "pass:$KEYSTORE_PASS" --key-pass "pass:$KEYSTORE_PASS" \
+  --out "dist/$APK_NAME" build/aligned.apk
+"$BT/apksigner" verify --verbose "dist/$APK_NAME" | head -5
+ls -lh "dist/$APK_NAME"
+"$BT/aapt2" dump badging "dist/$APK_NAME" | head -8
