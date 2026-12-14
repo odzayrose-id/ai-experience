@@ -83,9 +83,9 @@ public class AccountActivity extends BaseActivity {
         bar.setBackgroundColor(p.surface);
         bar.setPadding(Ui.dp(this, 8), Ui.dp(this, 10), Ui.dp(this, 8), Ui.dp(this, 10));
 
-        TextView back = Ui.text(this, "‹  " + getString(R.string.back_list), 15, p.accent, true);
-        back.setPadding(Ui.dp(this, 8), Ui.dp(this, 6), Ui.dp(this, 8), Ui.dp(this, 6));
-        Ui.ripple(back, 0x22000000);
+        TextView back = iconButton("←", p);
+        back.setTextColor(p.accent);
+        back.setContentDescription(getString(R.string.back_list));
         back.setOnClickListener(v -> finish());
         bar.addView(back);
 
@@ -98,11 +98,6 @@ public class AccountActivity extends BaseActivity {
         reload.setContentDescription(getString(R.string.reload));
         reload.setOnClickListener(v -> { if (web != null) web.reload(); });
         bar.addView(reload);
-
-        TextView home = iconButton("⌂", p);
-        home.setContentDescription(getString(R.string.home));
-        home.setOnClickListener(v -> { if (web != null) web.loadUrl(startUrl); });
-        bar.addView(home);
 
         root.addView(bar, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
