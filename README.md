@@ -1,7 +1,8 @@
-# AI Experience 2.1
+# AI Experience 2.3
 
-Aplikasi Android multi-login akun Muse (maks. 9 akun) dengan VPN WireGuard
-asli dan antarmuka 17 bahasa.
+Aplikasi Android tidak resmi untuk multi-login akun Muse — maks. 9 akun
+dengan sesi terisolasi, VPN WireGuard, tab monitor, dan antarmuka 17 bahasa.
+Semua akun Muse Anda, satu tempat.
 
 ## Cara pasang
 
