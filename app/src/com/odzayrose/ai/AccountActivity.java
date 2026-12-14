@@ -246,10 +246,15 @@ public class AccountActivity extends BaseActivity {
         }
     }
 
+    /** Icon inside a rounded box, used for back and reload in the top bar. */
     private TextView iconButton(String glyph, Ui.Palette p) {
         TextView b = Ui.text(this, glyph, 20, p.text, false);
         b.setGravity(Gravity.CENTER);
-        b.setPadding(Ui.dp(this, 12), Ui.dp(this, 4), Ui.dp(this, 12), Ui.dp(this, 4));
+        b.setBackground(Ui.roundedStroke(p.card, 12, p.border, 1, this));
+        int size = Ui.dp(this, 42);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(size, size);
+        lp.setMargins(Ui.dp(this, 2), 0, Ui.dp(this, 2), 0);
+        b.setLayoutParams(lp);
         Ui.ripple(b, 0x22000000);
         return b;
     }
